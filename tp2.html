@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Board Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-cream: #F9F6F0;
+            --bg-card: #FFFFFF;
+            --primary-brown: #5C4033;
+            --accent-brown: #8B5A2B;
+            --light-brown: #D2B48C;
+            --pale-beige: #EFEBD9;
+            --text-dark: #3E2723;
+            --border-color: #E0D6C3;
+            --shadow: 0 12px 35px rgba(92, 64, 51, 0.1);
+            --radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* شاشة الترحيب */
+        #welcome-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--pale-beige), var(--bg-cream));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 1000;
+            overflow: hidden;
+            transition: all 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        .welcome-bubble {
+            position: absolute;
+            bottom: -150px;
+            background: rgba(210, 180, 140, 0.3);
+            border-radius: 50%;
+            animation: floatUp 12s infinite linear;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 0.8; }
+            100% { transform: translateY(-120vh) scale(1.5); opacity: 0; }
+        }
+
+        .welcome-lang-toggle {
+            position: absolute;
+            top: 28px;
+            right: 32px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1.5px solid var(--light-brown);
+            color: var(--primary-brown);
+            padding: 7px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 3;
+            transition: all 0.3s ease;
+        }
+
+        .welcome-lang-toggle:hover {
+            background: var(--primary-brown);
+            color: var(--bg-cream);
+            border-color: var(--primary-brown);
+        }
+
+        .welcome-hero {
+            max-width: 650px;
+            z-index: 2;
+            animation: heroMagicFloat 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes heroMagicFloat {
+            0% { opacity: 0; transform: translateY(40px) scale(0.9); filter: blur(8px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        .welcome-subtitle-top {
+            font-family: 'Montserrat', 'Cairo', sans-serif;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--accent-brown);
+            margin-bottom: 8px;
+            font-weight: 600;
+            opacity: 0.85;
+        }
+
+        .welcome-hero h1 {
+            font-family: 'Playfair Display', 'Amiri', serif;
+            color: var(--primary-brown);
+            font-size: clamp(2.8rem, 5vw, 4rem);
+            font-weight: 500;
+            font-style: italic;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            text-shadow: 0 4px 18px rgba(92, 64, 51, 0.08);
+        }
+
+        .welcome-subtitle-bottom {
+            font-family: 'Playfair Display', 'Cairo', serif;
+            font-style: italic;
+            color: var(--accent-brown);
+            font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            margin-bottom: 35px;
+        }
+
+        .start-pill-btn {
+            background-color: transparent;
+            color: var(--primary-brown);
+            border: 1.5px solid var(--light-brown);
+            padding: 12px 42px;
+            font-family: 'Montserrat', 'Cairo', serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(92, 64, 51, 0.06);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+            z-index: 2;
+        }
+
+        .start-pill-btn:hover {
+            background-color: var(--primary-brown);
+            color: var(--bg-cream);
+            border-color: var(--primary-brown);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(92, 64, 51, 0.2);
+        }
+
+        /* انيميشن الدوامة السحرية الخيالية عند الضغط على Start */
+        #welcome-screen.vortex-exit {
+            transform: scale(0.1) rotate(720deg);
+            opacity: 0;
+            filter: blur(20px);
+            pointer-events: none;
+            transition: all 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        /* طبقة دوامة النقاط والمنحنيات المتحركة أثناء الانتقال */
+        #vortex-canvas-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1500;
+            display: none;
+        }
+
+        /* حاوية التطبيق الرئيسي */
+        #app-container {
+            display: none;
+            width: 95%;
+            max-width: 1380px;
+            height: 92vh;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 2px solid var(--border-color);
+            flex-direction: column;
+            overflow: hidden;
+            opacity: 0;
+            transform: scale(0.85) rotate(-5deg);
+            transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+            z-index: 10;
+        }
+
+        #app-container.app-reveal {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+        }
+
+        header {
+            background-color: var(--pale-beige);
+            padding: 12px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', 'Amiri', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary-brown);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn, .lang-btn {
+            background: transparent;
+            border: 1.5px solid var(--light-brown);
+            color: var(--primary-brown);
+            padding: 6px 15px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active, .tab-btn:hover, .lang-btn:hover {
+            background-color: var(--primary-brown);
+            color: var(--bg-cream);
+            border-color: var(--primary-brown);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-view {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: none;
+            background: var(--bg-cream);
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .section-view.active {
+            display: flex;
+        }
+
+        /* لوحة الرسم */
+        #board-view {
+            gap: 20px;
+        }
+
+        .toolbar {
+            width: 310px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: var(--shadow);
+            overflow-y: auto;
+        }
+
+        .tool-group h3 {
+            font-size: 0.82rem;
+            color: var(--accent-brown);
+            margin-bottom: 6px;
+            border-bottom: 1px solid var(--pale-beige);
+            padding-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 7px;
+        }
+
+        .tool-sub-btn {
+            padding: 7px;
+            border: 1.5px solid var(--light-brown);
+            background: var(--bg-card);
+            color: var(--primary-brown);
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.78rem;
+            transition: 0.2s;
+            text-align: center;
+        }
+
+        .tool-sub-btn.active, .tool-sub-btn:hover {
+            background: var(--primary-brown);
+            color: var(--bg-cream);
+            border-color: var(--primary-brown);
+        }
+
+        .colors-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .color-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid var(--border-color);
+            transition: transform 0.2s;
+        }
+
+        .color-circle:hover, .color-circle.selected {
+            transform: scale(1.2);
+            border-color: var(--primary-brown);
+            box-shadow: 0 0 6px rgba(0,0,0,0.3);
+        }
+
+        .custom-color-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed var(--border-color);
+            font-size: 0.78rem;
+            color: var(--primary-brown);
+            font-weight: 600;
+        }
+
+        input[type="color"] {
+            border: none;
+            width: 32px;
+            height: 24px;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        .canvas-wrapper {
+            flex: 1;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        canvas {
+            background: #FFFFFF;
+            cursor: crosshair;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+        }
+
+        /* لعبة التلوين ولعبة الذاكرة */
+        #coloring-view, #memory-view {
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .drawings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .drawing-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: transform 0.3s, border-color 0.3s;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .drawing-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary-brown);
+        }
+
+        .drawing-card canvas {
+            width: 100%;
+            height: 125px;
+            background: #fff;
+            border-radius: 8px;
+            border: 1px dashed var(--light-brown);
+        }
+
+        #active-coloring-arena, #active-memory-arena {
+            display: none;
+            flex-direction: row;
+            gap: 20px;
+            height: 100%;
+        }
+
+        .memory-status-bar {
+            background: var(--pale-beige);
+            border: 1.5px solid var(--light-brown);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--primary-brown);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* نافذة النتيجة (فوز بالبالونات أو خسارة) */
+        .game-outcome-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(62, 39, 35, 0.55);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2500;
+            overflow: hidden;
+        }
+
+        .outcome-card {
+            background: var(--bg-card);
+            border: 3px solid var(--light-brown);
+            border-radius: 26px;
+            padding: 36px 42px;
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+            z-index: 2502;
+            animation: popInCard 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popInCard {
+            0% { transform: scale(0.6); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .outcome-icon {
+            font-size: 3.5rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .outcome-card h2 {
+            font-family: 'Playfair Display', 'Cairo', serif;
+            font-size: 1.7rem;
+            color: var(--primary-brown);
+            margin-bottom: 10px;
+        }
+
+        .outcome-card p {
+            color: var(--accent-brown);
+            font-size: 0.95rem;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .outcome-btn {
+            background-color: var(--primary-brown);
+            color: var(--bg-cream);
+            border: none;
+            padding: 12px 34px;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .outcome-btn:hover {
+            background-color: var(--accent-brown);
+            transform: translateY(-2px);
+        }
+
+        /* بالونات الاحتفال المتصاعدة */
+        .celebration-balloon {
+            position: absolute;
+            bottom: -120px;
+            width: 48px;
+            height: 60px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            z-index: 2501;
+            pointer-events: none;
+            box-shadow: inset -6px -6px 12px rgba(0,0,0,0.12);
+            animation: balloonRise linear forwards;
+        }
+
+        .celebration-balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            width: 2px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.7);
+            transform: translateX(-50%);
+        }
+
+        @keyframes balloonRise {
+            0% { transform: translateY(0) rotate(-6deg); opacity: 1; }
+            50% { transform: translateY(-55vh) rotate(6deg); opacity: 1; }
+            100% { transform: translateY(-115vh) rotate(-4deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة الترحيب مطابقة للصورة تماماً -->
+    <div id="welcome-screen">
+        <div id="welcome-bubbles-container"></div>
+        <button class="welcome-lang-toggle" onclick="toggleLanguage()">🌐 العربية / EN</button>
+        <div class="welcome-hero">
+            <span class="welcome-subtitle-top" id="wel-top-sub">WELCOME TO</span>
+            <h1 id="wel-title">Magic Board</h1>
+            <p class="welcome-subtitle-bottom" id="wel-desc">Let Your Imagination Shine</p>
+            <button class="start-pill-btn" id="wel-btn" onclick="startApp()">Start</button>
+        </div>
+    </div>
+
+    <!-- كانفاس رسم دوامة النقاط الانتقالية -->
+    <canvas id="vortex-canvas-overlay"></canvas>
+
+    <!-- التطبيق الرئيسي -->
+    <div id="app-container">
+        <header>
+            <div class="logo">
+                <span>🪄</span> <span id="app-logo-text">Magic Board</span>
+            </div>
+            <div class="nav-tabs">
+                <button class="tab-btn active" id="nav-board" onclick="switchTab('board')">Drawing Board</button>
+                <button class="tab-btn" id="nav-coloring" onclick="switchTab('coloring')">Coloring Game 🎨</button>
+                <button class="tab-btn" id="nav-memory" onclick="switchTab('memory')">Visual Memory 🧠</button>
+                <button class="lang-btn" onclick="toggleLanguage()">🌐 العربية / EN</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+
+            <!-- 1. لوحة الرسم -->
+            <div id="board-view" class="section-view active">
+                <div class="toolbar">
+                    <div class="tool-group">
+                        <h3 id="lbl-tools">Brushes & Tools</h3>
+                        <div class="tools-grid">
+                            <button class="tool-sub-btn active" id="t-pen-thin" onclick="setDrawingTool('pen-thin', this)">✏️ <span id="txt-thin">Thin Pen</span></button>
+                            <button class="tool-sub-btn" id="t-pen-thick" onclick="setDrawingTool('pen-thick', this)">🖊️ <span id="txt-thick">Thick Pen</span></button>
+                            <button class="tool-sub-btn" id="t-crayon" onclick="setDrawingTool('crayon', this)">🖍️ <span id="txt-crayon">Crayon</span></button>
+                            <button class="tool-sub-btn" id="t-eraser" onclick="setDrawingTool('eraser', this)">🧹 <span id="txt-eraser">Eraser</span></button>
+                        </div>
+                    </div>
+
+                    <div class="tool-group">
+                        <h3 id="lbl-shapes">Stamps & Shapes</h3>
+                        <div class="tools-grid">
+                            <button class="tool-sub-btn" onclick="setStamp('heart', this)">❤️ <span id="txt-heart">Heart</span></button>
+                            <button class="tool-sub-btn" onclick="setStamp('star', this)">⭐ <span id="txt-star">Star</span></button>
+                            <button class="tool-sub-btn" onclick="setStamp('circle', this)">⭕ <span id="txt-circle">Circle</span></button>
+                            <button class="tool-sub-btn" onclick="setStamp('flower', this)">🌸 <span id="txt-flower">Flower</span></button>
+                        </div>
+                    </div>
+
+                    <div class="tool-group">
+                        <h3 id="lbl-palette">Full Color Gradients</h3>
+                        <div class="colors-grid" id="board-palette-grid"></div>
+                        <div class="custom-color-row">
+                            <span id="txt-custom-color">Custom Color:</span>
+                            <input type="color" value="#5C4033" onchange="setColor(this.value, null)">
+                        </div>
+                    </div>
+
+                    <div class="tool-group">
+                        <h3 id="lbl-actions">Actions</h3>
+                        <div style="display: flex; gap: 7px;">
+                            <button class="tool-sub-btn" style="flex:1;" onclick="clearCanvas()" id="btn-clear">Clear</button>
+                            <button class="tool-sub-btn" style="flex:1; background:var(--primary-brown); color:white;" onclick="downloadCanvas()" id="btn-save">Save</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="canvas-wrapper">
+                    <canvas id="paintCanvas" width="840" height="540"></canvas>
+                </div>
+            </div>
+
+            <!-- 2. لعبة التلوين (10 رسومات) -->
+            <div id="coloring-view" class="section-view">
+                <div id="coloring-menu">
+                    <h2 id="col-menu-title" style="margin-bottom: 15px; font-size: 1.15rem; color: var(--primary-brown);">Choose a Drawing to Color (10 Designs) 🎨</h2>
+                    <div class="drawings-grid" id="drawingsGrid"></div>
+                </div>
+
+                <div id="active-coloring-arena">
+                    <div class="toolbar">
+                        <button class="tool-sub-btn" onclick="backToColoringMenu()" id="btn-back-menu">⬅ Back to Designs</button>
+                        <h3 id="lbl-col-colors" style="margin-top:10px;">Coloring Gradients</h3>
+                        <div class="colors-grid" id="coloring-palette-grid"></div>
+                        <button class="tool-sub-btn" style="margin-top: auto; background: var(--primary-brown); color: white;" onclick="saveColoredDrawing()" id="btn-save-col">Save Artwork 📸</button>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="coloringCanvas" width="750" height="520"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. لعبة الذاكرة البصرية (5 ثوانٍ) -->
+            <div id="memory-view" class="section-view">
+                <div id="memory-menu">
+                    <h2 id="mem-menu-title" style="margin-bottom: 6px; font-size: 1.15rem; color: var(--primary-brown);">Visual Memory Challenge 🧠</h2>
+                    <p id="mem-menu-sub" style="margin-bottom: 16px; font-size: 0.85rem; color: var(--accent-brown);">Choose a shape, memorize its colors for 5 seconds, then recreate it!</p>
+                    <div class="drawings-grid" id="memoryGrid"></div>
+                </div>
+
+                <div id="active-memory-arena">
+                    <div class="toolbar">
+                        <button class="tool-sub-btn" onclick="backToMemoryMenu()" id="btn-mem-back">⬅ Back to Shapes</button>
+                        <h3 id="lbl-mem-colors" style="margin-top:10px;">Pick Color & Click Part</h3>
+                        <div class="colors-grid" id="memory-palette-grid"></div>
+
+                        <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px;">
+                            <button class="tool-sub-btn" id="btn-mem-replay" onclick="replayMemoryPreview()">👁️ Replay 5s Hint</button>
+                            <button class="tool-sub-btn" style="background: var(--primary-brown); color: white;" id="btn-mem-check" onclick="checkMemoryAnswer()">✅ Check My Memory</button>
+                        </div>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <div class="memory-status-bar" id="mem-status-bar">⏳ Memorize the colors: 5s</div>
+                        <canvas id="memoryCanvas" width="680" height="440" style="cursor: pointer;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- نافذة النتيجة (فوز بالبالونات أو خسارة) -->
+    <div class="game-outcome-modal" id="outcome-modal">
+        <div id="balloons-layer"></div>
+        <div class="outcome-card">
+            <span class="outcome-icon" id="outcome-icon">🎉</span>
+            <h2 id="outcome-title">Congratulations!</h2>
+            <p id="outcome-msg">You matched every color with amazing accuracy!</p>
+            <button class="outcome-btn" id="outcome-btn" onclick="closeOutcomeModal()">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        const allColorGradients = [
+            "#2C1A12", "#4E342E", "#6D4C41", "#8D6E63", "#BCAAA4", "#D7CCC8", "#EFEBD9",
+            "#880E4F", "#C2185B", "#E91E63", "#F06292", "#F8BBD0", "#FFAB91", "#FFCCBC",
+            "#0D47A1", "#1976D2", "#2196F3", "#64B5F6", "#BBDEFB", "#4DD0E1", "#B2EBF2",
+            "#1B5E20", "#388E3C", "#66BB6A", "#A5D6A7", "#80CBC4", "#C8E6C9", "#DCE775",
+            "#4A148C", "#7B1FA2", "#BA68C8", "#E1BEE7", "#FBC02D", "#FFF59D", "#000000"
+        ];
+
+        // دوائر شاشة البداية
+        const welcomeBubblesContainer = document.getElementById('welcome-bubbles-container');
+        for (let i = 0; i < 20; i++) {
+            const bubble = document.createElement('div');
+            bubble.className = 'welcome-bubble';
+            const size = Math.random() * 80 + 20;
+            bubble.style.width = `${size}px`;
+            bubble.style.height = `${size}px`;
+            bubble.style.left = `${Math.random() * 100}%`;
+            bubble.style.animationDuration = `${Math.random() * 10 + 10}s`;
+            bubble.style.animationDelay = `${Math.random() * 5}s`;
+            welcomeBubblesContainer.appendChild(bubble);
+        }
+
+        // نظام اللغات
+        let currentLang = 'en';
+        const translations = {
+            en: {
+                welTopSub: "WELCOME TO",
+                welTitle: "Magic Board",
+                welDesc: "Let Your Imagination Shine",
+                welBtn: "Start",
+                logoText: "Magic Board",
+                navBoard: "Drawing Board",
+                navCol: "Coloring Game 🎨",
+                navMem: "Visual Memory 🧠",
+                lblTools: "Brushes & Tools",
+                thinPen: "Thin Pen",
+                thickPen: "Thick Pen",
+                crayon: "Crayon",
+                eraser: "Eraser",
+                lblShapes: "Stamps & Shapes",
+                heart: "Heart",
+                star: "Star",
+                circle: "Circle",
+                flower: "Flower",
+                lblPalette: "Full Color Gradients",
+                customColor: "Custom Color:",
+                lblActions: "Actions",
+                clear: "Clear",
+                save: "Save",
+                colTitle: "Choose a Drawing to Color (10 Designs) 🎨",
+                backMenu: "⬅ Back to Designs",
+                lblColColors: "Coloring Gradients",
+                saveCol: "Save Artwork 📸",
+                memTitle: "Visual Memory Challenge 🧠",
+                memSub: "Choose a shape, memorize its colors for 5 seconds, then recreate it!",
+                memBack: "⬅ Back to Shapes",
+                lblMemColors: "Pick Color & Click Part",
+                memReplay: "👁️ Replay 5s Hint",
+                memCheck: "✅ Check My Memory"
+            },
+            ar: {
+                welTopSub: "مرحباً بكم في",
+                welTitle: "الماجيك بورد",
+                welDesc: "أطلق العنان لمخيلتك لتتألق",
+                welBtn: "ابدأ",
+                logoText: "الماجيك بورد",
+                navBoard: "لوحة الرسم",
+                navCol: "لعبة التلوين 🎨",
+                navMem: "الذاكرة البصرية 🧠",
+                lblTools: "الأقلام والأدوات",
+                thinPen: "قلم رقيق",
+                thickPen: "قلم خشن",
+                crayon: "قلم تلوين",
+                eraser: "ممحاة",
+                lblShapes: "الأشكال والأختام",
+                heart: "قلب",
+                star: "نجمة",
+                circle: "دائرة",
+                flower: "زهرة",
+                lblPalette: "تدرجات الألوان الكاملة",
+                customColor: "لون مخصص:",
+                lblActions: "الإجراءات",
+                clear: "مسح",
+                save: "حفظ",
+                colTitle: "اختر رسمة لتلوينها (10 رسومات) 🎨",
+                backMenu: "⬅ العودة للرسومات",
+                lblColColors: "تدرجات التلوين",
+                saveCol: "حفظ الرسمة 📸",
+                memTitle: "تحدي الذاكرة البصرية 🧠",
+                memSub: "اختر شكلاً، احفظ ألوانه لمدة 5 ثوانٍ، ثم أعد تلوينه بدقة!",
+                memBack: "⬅ العودة للأشكال",
+                lblMemColors: "اختر لوناً وانقر على الجزء",
+                memReplay: "👁️ إعادة العرض (5 ثوانٍ)",
+                memCheck: "✅ تحقق من إجابتي"
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            const root = document.getElementById('html-root');
+            root.setAttribute('lang', currentLang);
+            root.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+            document.body.style.fontFamily = currentLang === 'ar' ? "'Cairo', sans-serif" : "'Montserrat', sans-serif";
+            
+            const t = translations[currentLang];
+            document.getElementById('wel-top-sub').innerText = t.welTopSub;
+            document.getElementById('wel-title').innerText = t.welTitle;
+            document.getElementById('wel-desc').innerText = t.welDesc;
+            document.getElementById('wel-btn').innerText = t.welBtn;
+            document.getElementById('app-logo-text').innerText = t.logoText;
+            document.getElementById('nav-board').innerText = t.navBoard;
+            document.getElementById('nav-coloring').innerText = t.navCol;
+            document.getElementById('nav-memory').innerText = t.navMem;
+            document.getElementById('lbl-tools').innerText = t.lblTools;
+            document.getElementById('txt-thin').innerText = t.thinPen;
+            document.getElementById('txt-thick').innerText = t.thickPen;
+            document.getElementById('txt-crayon').innerText = t.crayon;
+            document.getElementById('txt-eraser').innerText = t.eraser;
+            document.getElementById('lbl-shapes').innerText = t.lblShapes;
+            document.getElementById('txt-heart').innerText = t.heart;
+            document.getElementById('txt-star').innerText = t.star;
+            document.getElementById('txt-circle').innerText = t.circle;
+            document.getElementById('txt-flower').innerText = t.flower;
+            document.getElementById('lbl-palette').innerText = t.lblPalette;
+            document.getElementById('txt-custom-color').innerText = t.customColor;
+            document.getElementById('lbl-actions').innerText = t.lblActions;
+            document.getElementById('btn-clear').innerText = t.clear;
+            document.getElementById('btn-save').innerText = t.save;
+            document.getElementById('col-menu-title').innerText = t.colTitle;
+            document.getElementById('btn-back-menu').innerText = t.backMenu;
+            document.getElementById('lbl-col-colors').innerText = t.lblColColors;
+            document.getElementById('btn-save-col').innerText = t.saveCol;
+            document.getElementById('mem-menu-title').innerText = t.memTitle;
+            document.getElementById('mem-menu-sub').innerText = t.memSub;
+            document.getElementById('btn-mem-back').innerText = t.memBack;
+            document.getElementById('lbl-mem-colors').innerText = t.lblMemColors;
+            document.getElementById('btn-mem-replay').innerText = t.memReplay;
+            document.getElementById('btn-mem-check').innerText = t.memCheck;
+        }
+
+        // انيميشن دوامة النقاط المنحنية تماماً مثل الصورة عند الضغط على Start
+        function startApp() {
+            const welcome = document.getElementById('welcome-screen');
+            const vortexOverlay = document.getElementById('vortex-canvas-overlay');
+            const app = document.getElementById('app-container');
+
+            welcome.classList.add('vortex-exit');
+            vortexOverlay.style.display = 'block';
+
+            // تشيط كانفاس رسم الدوامة المتحركة
+            const vCanvas = document.getElementById('vortex-canvas-overlay');
+            vCanvas.width = window.innerWidth;
+            vCanvas.height = window.innerHeight;
+            const vCtx = vCanvas.getContext('2d');
+
+            let angle = 0;
+            let radius = 10;
+            let alpha = 1;
+
+            function drawVortexFrame() {
+                vCtx.clearRect(0, 0, vCanvas.width, vCanvas.height);
+                vCtx.save();
+                vCtx.translate(vCanvas.width / 2, vCanvas.height / 2);
+
+                vCtx.strokeStyle = `rgba(92, 64, 51, ${alpha})`;
+                vCtx.fillStyle = `rgba(139, 90, 43, ${alpha})`;
+                vCtx.lineWidth = 2.5;
+
+                // رسم خطوط ومنحنيات الدوامة النقطية المتصاعدة
+                for (let i = 0; i < 120; i++) {
+                    let currAngle = angle + (i * 0.15);
+                    let currRadius = radius + (i * 3.5);
+                    let x = Math.cos(currAngle) * currRadius;
+                    let y = Math.sin(currAngle) * (currRadius * 0.45);
+
+                    vCtx.beginPath();
+                    vCtx.arc(x, y, (i % 3 === 0) ? 3.5 : 2, 0, Math.PI * 2);
+                    vCtx.fill();
+                }
+
+                vCtx.restore();
+                angle += 0.08;
+                radius += 3;
+                alpha -= 0.025;
+
+                if (alpha > 0) {
+                    requestAnimationFrame(drawVortexFrame);
+                } else {
+                    vortexOverlay.style.display = 'none';
+                }
+            }
+
+            requestAnimationFrame(drawVortexFrame);
+
+            setTimeout(() => {
+                welcome.style.display = 'none';
+                app.style.display = 'flex';
+                requestAnimationFrame(() => {
+                    app.classList.add('app-reveal');
+                });
+                initBoardPalette();
+                initCanvas();
+                initColoringGame();
+                initMemoryGame();
+            }, 950);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.section-view').forEach(s => s.classList.remove('active'));
+
+            if (tab === 'board') {
+                document.getElementById('board-view').classList.add('active');
+                document.getElementById('nav-board').classList.add('active');
+            } else if (tab === 'coloring') {
+                document.getElementById('coloring-view').classList.add('active');
+                document.getElementById('nav-coloring').classList.add('active');
+            } else if (tab === 'memory') {
+                document.getElementById('memory-view').classList.add('active');
+                document.getElementById('nav-memory').classList.add('active');
+            }
+        }
+
+        function initBoardPalette() {
+            const grid = document.getElementById('board-palette-grid');
+            grid.innerHTML = '';
+            allColorGradients.forEach((hex, idx) => {
+                const c = document.createElement('div');
+                c.className = 'color-circle' + (idx === 0 ? ' selected' : '');
+                c.style.background = hex;
+                c.onclick = () => setColor(hex, c);
+                grid.appendChild(c);
+            });
+        }
+
+        // --- 1. لوحة الرسم ---
+        const canvas = document.getElementById('paintCanvas');
+        const ctx = canvas.getContext('2d');
+        let painting = false;
+        let currentColor = '#2C1A12';
+        let currentTool = 'pen-thin';
+        let currentStampShape = null;
+
+        function initCanvas() {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            canvas.addEventListener('mousedown', startPaint);
+            canvas.addEventListener('mouseup', stopPaint);
+            canvas.addEventListener('mousemove', drawPaint);
+            canvas.addEventListener('click', stampShapeAction);
+        }
+
+        function setDrawingTool(tool, btn) {
+            currentTool = tool;
+            currentStampShape = null;
+            document.querySelectorAll('#board-view .tool-sub-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+        }
+
+        function setStamp(shape, btn) {
+            currentStampShape = shape;
+            currentTool = 'stamp';
+            document.querySelectorAll('#board-view .tool-sub-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+        }
+
+        function setColor(color, el) {
+            currentColor = color;
+            document.querySelectorAll('#board-view .color-circle').forEach(c => c.classList.remove('selected'));
+            if (el) el.classList.add('selected');
+        }
+
+        function startPaint(e) {
+            if (currentTool === 'stamp') return;
+            painting = true;
+            drawPaint(e);
+        }
+
+        function stopPaint() {
+            painting = false;
+            ctx.beginPath();
+        }
+
+        function drawPaint(e) {
+            if (!painting || currentTool === 'stamp') return;
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            if (currentTool === 'pen-thin') {
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = currentColor;
+                ctx.globalAlpha = 1.0;
+            } else if (currentTool === 'pen-thick') {
+                ctx.lineWidth = 14;
+                ctx.strokeStyle = currentColor;
+                ctx.globalAlpha = 1.0;
+            } else if (currentTool === 'crayon') {
+                ctx.lineWidth = 10;
+                ctx.strokeStyle = currentColor;
+                ctx.globalAlpha = 0.45;
+            } else if (currentTool === 'eraser') {
+                ctx.lineWidth = 26;
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.globalAlpha = 1.0;
+            }
+
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        function stampShapeAction(e) {
+            if (currentTool !== 'stamp' || !currentStampShape) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            ctx.globalAlpha = 1.0;
+            ctx.fillStyle = currentColor;
+            ctx.beginPath();
+            
+            if (currentStampShape === 'heart') {
+                ctx.moveTo(x, y);
+                ctx.bezierCurveTo(x - 20, y - 20, x - 40, y + 10, x, y + 35);
+                ctx.bezierCurveTo(x + 40, y + 10, x + 20, y - 20, x, y);
+            } else if (currentStampShape === 'star') {
+                for (let i = 0; i < 5; i++) {
+                    ctx.lineTo(x + 25 * Math.cos((18 + i * 72) * Math.PI / 180), y - 25 * Math.sin((18 + i * 72) * Math.PI / 180));
+                    ctx.lineTo(x + 10 * Math.cos((54 + i * 72) * Math.PI / 180), y - 10 * Math.sin((54 + i * 72) * Math.PI / 180));
+                }
+                ctx.closePath();
+            } else if (currentStampShape === 'circle') {
+                ctx.arc(x, y, 22, 0, Math.PI * 2);
+            } else if (currentStampShape === 'flower') {
+                ctx.arc(x, y, 10, 0, Math.PI * 2);
+                for (let i = 0; i < 6; i++) {
+                    let angle = (i * Math.PI / 3);
+                    ctx.moveTo(x + Math.cos(angle) * 16, y + Math.sin(angle) * 16);
+                    ctx.arc(x + Math.cos(angle) * 16, y + Math.sin(angle) * 16, 9, 0, Math.PI * 2);
+                }
+            }
+            ctx.fill();
+        }
+
+        function clearCanvas() {
+            ctx.globalAlpha = 1.0;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function downloadCanvas() {
+            const link = document.createElement('a');
+            link.download = 'magic-board-art.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        // --- 2. لعبة التلوين (10 رسومات) ---
+        const drawingsList = [
+            { id: 1, name: "Cute Teddy Bear 🧸", draw: drawTeddy },
+            { id: 2, name: "Blooming Flower 🌸", draw: drawFlower },
+            { id: 3, name: "Magical Castle 🏰", draw: drawCastle },
+            { id: 4, name: "Happy Starry Moon 🌙", draw: drawMoon },
+            { id: 5, name: "Cute Little Cat 🐱", draw: drawCat },
+            { id: 6, name: "Hot Air Balloon 🎈", draw: drawBalloon },
+            { id: 7, name: "Cozy Teacup 🍵", draw: drawTeacup },
+            { id: 8, name: "Butterfly 🦋", draw: drawButterfly },
+            { id: 9, name: "Delicious Cake 🎂", draw: drawCake },
+            { id: 10, name: "Magical House 🏡", draw: drawHouse }
+        ];
+
+        function initColoringGame() {
+            const colGrid = document.getElementById('coloring-palette-grid');
+            colGrid.innerHTML = '';
+            allColorGradients.forEach((hex, idx) => {
+                const c = document.createElement('div');
+                c.className = 'color-circle' + (idx === 0 ? ' selected' : '');
+                c.style.background = hex;
+                c.onclick = () => setColColor(hex, c);
+                colGrid.appendChild(c);
+            });
+
+            const grid = document.getElementById('drawingsGrid');
+            grid.innerHTML = '';
+
+            drawingsList.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'drawing-card';
+                card.innerHTML = `
+                    <canvas id="thumb-${item.id}" width="180" height="120"></canvas>
+                    <p style="font-weight:500; color:var(--primary-brown);">${item.name}</p>
+                `;
+                grid.appendChild(card);
+
+                const thumbCanvas = document.getElementById(`thumb-${item.id}`);
+                const tCtx = thumbCanvas.getContext('2d');
+                tCtx.strokeStyle = '#3E2723';
+                tCtx.lineWidth = 2;
+                item.draw(tCtx, 180, 120, 0.6);
+
+                card.onclick = () => openColoringArena(item);
+            });
+        }
+
+        let colCanvas = document.getElementById('coloringCanvas');
+        let colCtx = colCanvas.getContext('2d');
+        let colPainting = false;
+        let colCurrentColor = '#2C1A12';
+
+        function openColoringArena(item) {
+            document.getElementById('coloring-menu').style.display = 'none';
+            document.getElementById('active-coloring-arena').style.display = 'flex';
+
+            colCtx.fillStyle = '#FFFFFF';
+            colCtx.fillRect(0, 0, colCanvas.width, colCanvas.height);
+            colCtx.strokeStyle = '#3E2723';
+            colCtx.lineWidth = 3;
+            item.draw(colCtx, colCanvas.width, colCanvas.height, 1.5);
+
+            colCanvas.onmousedown = (e) => { colPainting = true; colDraw(e); };
+            colCanvas.onmouseup = () => { colPainting = false; colCtx.beginPath(); };
+            colCanvas.onmousemove = colDraw;
+        }
+
+        function backToColoringMenu() {
+            document.getElementById('active-coloring-arena').style.display = 'none';
+            document.getElementById('coloring-menu').style.display = 'block';
+        }
+
+        function setColColor(color, el) {
+            colCurrentColor = color;
+            document.querySelectorAll('#active-coloring-arena .color-circle').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function colDraw(e) {
+            if (!colPainting) return;
+            const rect = colCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            colCtx.lineWidth = 16;
+            colCtx.lineCap = 'round';
+            colCtx.strokeStyle = colCurrentColor;
+
+            colCtx.lineTo(x, y);
+            colCtx.stroke();
+            colCtx.beginPath();
+            colCtx.moveTo(x, y);
+        }
+
+        function saveColoredDrawing() {
+            const link = document.createElement('a');
+            link.download = 'colored-artwork.png';
+            link.href = colCanvas.toDataURL();
+            link.click();
+        }
+
+        // --- 3. لعبة الذاكرة البصرية مع البالونات ونافذة الخسارة ---
+        const memoryShapes = [
+            {
+                id: 'house',
+                name: 'Cozy Cottage 🏡',
+                parts: [
+                    { name: 'Roof', targetColor: '#880E4F', userColor: '#FFFFFF', type: 'triangle', points: [[340, 80], [210, 200], [470, 200]] },
+                    { name: 'Wall', targetColor: '#EFEBD9', userColor: '#FFFFFF', type: 'rect', x: 230, y: 200, w: 220, h: 160 },
+                    { name: 'Door', targetColor: '#4E342E', userColor: '#FFFFFF', type: 'rect', x: 315, y: 270, w: 50, h: 90 },
+                    { name: 'Window', targetColor: '#64B5F6', userColor: '#FFFFFF', type: 'circle', cx: 270, cy: 245, r: 22 }
+                ]
+            },
+            {
+                id: 'tree',
+                name: 'Magic Tree 🌳',
+                parts: [
+                    { name: 'Trunk', targetColor: '#6D4C41', userColor: '#FFFFFF', type: 'rect', x: 315, y: 240, w: 50, h: 130 },
+                    { name: 'Bottom Crown', targetColor: '#1B5E20', userColor: '#FFFFFF', type: 'circle', cx: 340, cy: 210, r: 65 },
+                    { name: 'Left Crown', targetColor: '#66BB6A', userColor: '#FFFFFF', type: 'circle', cx: 280, cy: 170, r: 50 },
+                    { name: 'Top Crown', targetColor: '#DCE775', userColor: '#FFFFFF', type: 'circle', cx: 360, cy: 140, r: 52 }
+                ]
+            },
+            {
+                id: 'flower_mem',
+                name: 'Pastel Blossom 🌸',
+                parts: [
+                    { name: 'Top Petal', targetColor: '#F06292', userColor: '#FFFFFF', type: 'circle', cx: 340, cy: 135, r: 45 },
+                    { name: 'Bottom Petal', targetColor: '#BA68C8', userColor: '#FFFFFF', type: 'circle', cx: 340, cy: 285, r: 45 },
+                    { name: 'Left Petal', targetColor: '#4DD0E1', userColor: '#FFFFFF', type: 'circle', cx: 265, cy: 210, r: 45 },
+                    { name: 'Right Petal', targetColor: '#FFAB91', userColor: '#FFFFFF', type: 'circle', cx: 415, cy: 210, r: 45 },
+                    { name: 'Center', targetColor: '#FBC02D', userColor: '#FFFFFF', type: 'circle', cx: 340, cy: 210, r: 38 }
+                ]
+            },
+            {
+                id: 'boat',
+                name: 'Sailboat ⛵',
+                parts: [
+                    { name: 'Hull', targetColor: '#2C1A12', userColor: '#FFFFFF', type: 'poly', points: [[200, 280], [480, 280], [430, 350], [250, 350]] },
+                    { name: 'Left Sail', targetColor: '#F8BBD0', userColor: '#FFFFFF', type: 'triangle', points: [[335, 90], [230, 265], [335, 265]] },
+                    { name: 'Right Sail', targetColor: '#BBDEFB', userColor: '#FFFFFF', type: 'triangle', points: [[348, 120], [348, 265], [445, 265]] }
+                ]
+            }
+        ];
+
+        let activeMemoryShape = null;
+        let memSelectedColor = '#2C1A12';
+        let isMemorizingPhase = false;
+        let memoryTimer = null;
+        const memCanvas = document.getElementById('memoryCanvas');
+        const memCtx = memCanvas.getContext('2d');
+
+        function initMemoryGame() {
+            const memPalette = document.getElementById('memory-palette-grid');
+            memPalette.innerHTML = '';
+            allColorGradients.forEach((hex, idx) => {
+                const c = document.createElement('div');
+                c.className = 'color-circle' + (idx === 0 ? ' selected' : '');
+                c.style.background = hex;
+                c.onclick = () => {
+                    memSelectedColor = hex;
+                    document.querySelectorAll('#memory-palette-grid .color-circle').forEach(el => el.classList.remove('selected'));
+                    c.classList.add('selected');
+                };
+                memPalette.appendChild(c);
+            });
+
+            const grid = document.getElementById('memoryGrid');
+            grid.innerHTML = '';
+
+            memoryShapes.forEach(shape => {
+                const card = document.createElement('div');
+                card.className = 'drawing-card';
+                card.innerHTML = `
+                    <canvas id="mem-thumb-${shape.id}" width="180" height="120"></canvas>
+                    <p style="font-weight:600; color:var(--primary-brown);">${shape.name}</p>
+                `;
+                grid.appendChild(card);
+
+                const tCanvas = document.getElementById(`mem-thumb-${shape.id}`);
+                const tCtx = tCanvas.getContext('2d');
+                tCtx.save();
+                tCtx.scale(0.26, 0.26);
+                renderMemoryParts(tCtx, shape.parts, true);
+                tCtx.restore();
+
+                card.onclick = () => startMemoryChallenge(shape);
+            });
+        }
+
+        function startMemoryChallenge(shape) {
+            activeMemoryShape = JSON.parse(JSON.stringify(shape));
+            document.getElementById('memory-menu').style.display = 'none';
+            document.getElementById('active-memory-arena').style.display = 'flex';
+            replayMemoryPreview();
+        }
+
+        function replayMemoryPreview() {
+            clearInterval(memoryTimer);
+            isMemorizingPhase = true;
+            let secondsLeft = 5;
+            const statusBar = document.getElementById('mem-status-bar');
+            statusBar.innerText = currentLang === 'ar'
+                ? `⏳ احفظ الألوان جيداً: ${secondsLeft} ثوانٍ`
+                : `⏳ Memorize the colors: ${secondsLeft}s`;
+
+            renderMemoryParts(memCtx, activeMemoryShape.parts, true);
+
+            memoryTimer = setInterval(() => {
+                secondsLeft--;
+                if (secondsLeft > 0) {
+                    statusBar.innerText = currentLang === 'ar'
+                        ? `⏳ احفظ الألوان جيداً: ${secondsLeft} ثوانٍ`
+                        : `⏳ Memorize the colors: ${secondsLeft}s`;
+                } else {
+                    clearInterval(memoryTimer);
+                    isMemorizingPhase = false;
+                    statusBar.innerText = currentLang === 'ar'
+                        ? `🎨 اختفت الألوان! أعد تلوين الشكل من ذاكرتك`
+                        : `🎨 Colors hidden! Recreate the colors from memory`;
+                    renderMemoryParts(memCtx, activeMemoryShape.parts, false);
+                }
+            }, 1000);
+        }
+
+        function renderMemoryParts(context, parts, showTarget) {
+            context.clearRect(0, 0, 680, 440);
+            parts.forEach(p => {
+                context.beginPath();
+                if (p.type === 'rect') {
+                    context.rect(p.x, p.y, p.w, p.h);
+                } else if (p.type === 'circle') {
+                    context.arc(p.cx, p.cy, p.r, 0, Math.PI * 2);
+                } else if (p.type === 'triangle' || p.type === 'poly') {
+                    context.moveTo(p.points[0][0], p.points[0][1]);
+                    for (let i = 1; i < p.points.length; i++) {
+                        context.lineTo(p.points[i][0], p.points[i][1]);
+                    }
+                    context.closePath();
+                }
+                context.fillStyle = showTarget ? p.targetColor : p.userColor;
+                context.fill();
+                context.lineWidth = 3;
+                context.strokeStyle = '#3E2723';
+                context.stroke();
+            });
+        }
+
+        memCanvas.addEventListener('click', (e) => {
+            if (!activeMemoryShape || isMemorizingPhase) return;
+            const rect = memCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            for (let i = activeMemoryShape.parts.length - 1; i >= 0; i--) {
+                const p = activeMemoryShape.parts[i];
+                memCtx.beginPath();
+                if (p.type === 'rect') {
+                    memCtx.rect(p.x, p.y, p.w, p.h);
+                } else if (p.type === 'circle') {
+                    memCtx.arc(p.cx, p.cy, p.r, 0, Math.PI * 2);
+                } else if (p.type === 'triangle' || p.type === 'poly') {
+                    memCtx.moveTo(p.points[0][0], p.points[0][1]);
+                    for (let j = 1; j < p.points.length; j++) {
+                        memCtx.lineTo(p.points[j][0], p.points[j][1]);
+                    }
+                    memCtx.closePath();
+                }
+
+                if (memCtx.isPointInPath(x, y)) {
+                    p.userColor = memSelectedColor;
+                    renderMemoryParts(memCtx, activeMemoryShape.parts, false);
+                    break;
+                }
+            }
+        });
+
+        function checkMemoryAnswer() {
+            if (!activeMemoryShape || isMemorizingPhase) return;
+            let correctCount = 0;
+            activeMemoryShape.parts.forEach(p => {
+                if (p.userColor.toLowerCase() === p.targetColor.toLowerCase()) {
+                    correctCount++;
+                }
+            });
+
+            const total = activeMemoryShape.parts.length;
+            const isWin = (correctCount === total);
+            showOutcomeModal(isWin, correctCount, total);
+        }
+
+        function showOutcomeModal(isWin, correct, total) {
+            const modal = document.getElementById('outcome-modal');
+            const balloonsLayer = document.getElementById('balloons-layer');
+            const icon = document.getElementById('outcome-icon');
+            const title = document.getElementById('outcome-title');
+            const msg = document.getElementById('outcome-msg');
+            const btn = document.getElementById('outcome-btn');
+
+            balloonsLayer.innerHTML = '';
+
+            if (isWin) {
+                icon.innerText = '🎈🎉';
+                title.innerText = currentLang === 'ar' ? 'تهانينا! لقد فزت!' : 'Congratulations! You Won!';
+                msg.innerText = currentLang === 'ar'
+                    ? `ذاكرة بصرية خارقة! لقد لونت جميع الأجزاء (${correct}/${total}) بدقة تامة.`
+                    : `Incredible visual memory! You matched all ${correct}/${total} colors accurately.`;
+                btn.innerText = currentLang === 'ar' ? 'العب شكلاً آخر ✨' : 'Play Another Shape ✨';
+                btn.onclick = () => {
+                    closeOutcomeModal();
+                    backToMemoryMenu();
+                };
+                launchBalloons(balloonsLayer);
+            } else {
+                icon.innerText = '😔💔';
+                title.innerText = currentLang === 'ar' ? 'للأسف، لقد خسرت!' : 'Oops, You Lost!';
+                msg.innerText = currentLang === 'ar'
+                    ? `الألوان غير متطابقة بالكامل (${correct} من أصل ${total} صحيحة). حاول مرة أخرى!`
+                    : `Colors didn't match completely (${correct} out of ${total} correct). Try again!`;
+                btn.innerText = currentLang === 'ar' ? 'إعادة المحاولة 🔄' : 'Try Again 🔄';
+                btn.onclick = () => {
+                    closeOutcomeModal();
+                    activeMemoryShape.parts.forEach(p => p.userColor = '#FFFFFF');
+                    replayMemoryPreview();
+                };
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function launchBalloons(container) {
+            const balloonColors = ['#F06292', '#64B5F6', '#FBC02D', '#81C784', '#BA68C8', '#FF8A65', '#D2B48C'];
+            for (let i = 0; i < 28; i++) {
+                const b = document.createElement('div');
+                b.className = 'celebration-balloon';
+                b.style.left = `${Math.random() * 95}%`;
+                b.style.backgroundColor = balloonColors[i % balloonColors.length];
+                const duration = Math.random() * 2.5 + 3;
+                const delay = Math.random() * 1.2;
+                b.style.animationDuration = `${duration}s`;
+                b.style.animationDelay = `${delay}s`;
+                container.appendChild(b);
+            }
+        }
+
+        function closeOutcomeModal() {
+            document.getElementById('outcome-modal').style.display = 'none';
+            document.getElementById('balloons-layer').innerHTML = '';
+        }
+
+        function backToMemoryMenu() {
+            clearInterval(memoryTimer);
+            document.getElementById('active-memory-arena').style.display = 'none';
+            document.getElementById('memory-menu').style.display = 'block';
+        }
+
+        // دوال رسم الأشكال الـ 10
+        function drawTeddy(ctx, w, h, scale) {
+            ctx.save();
+            ctx.translate(w/2, h/2 + 10);
+            ctx.scale(scale, scale);
+            ctx.beginPath();
+            ctx.arc(0, 10, 35, 0, Math.PI*2);
+            ctx.moveTo(25, -30);
+            ctx.arc(0, -30, 25, 0, Math.PI*2);
+            ctx.moveTo(-8, -50);
+            ctx.arc(-20, -50, 12, 0, Math.PI*2);
+            ctx.moveTo(32, -50);
+            ctx.arc(20, -50, 12, 0, Math.PI*2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawFlower(ctx, w, h, scale) {
+            ctx.save();
+            ctx.translate(w/2, h/2);
+            ctx.scale(scale, scale);
+            ctx.beginPath();
+            ctx.arc(0, 0, 15, 0, Math.PI*2);
+            for (let i = 0; i < 6; i++) {
+                let cx = Math.cos(i * Math.PI / 3) * 25;
+                let cy = Math.sin(i * Math.PI / 3) * 25;
+                ctx.moveTo(cx + 15, cy);
+                ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawCastle(ctx, w, h, scale) {
+            ctx.save();
+            ctx.translate(w/2, h/2);
+            ctx.scale(scale, scale);
+            ctx.strokeRect(-30, -20, 60, 60);
+            ctx.strokeRect(-60, 0, 30, 40);
+            ctx.strokeRect(30, 0, 30, 40);
+            ctx.beginPath();
+            ctx.moveTo(-35, -20); ctx.lineTo(0, -50); ctx.lineTo(35, -20); ctx.closePath();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawMoon(ctx, w, h, scale) {
+            ctx.save();
+            ctx.translate(w/2 + 10, h/2);
+            ctx.scale(scale, scale);
+            ctx.beginPath();
+            ctx.arc(0, 0, 40, 0.5 * Math.PI, 1.5 * Math.PI);
+            ctx.bezierCurveTo(-15, -40, -15, 40, 0, 40);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawCat(ctx, w, h, scale) {
+            ctx.save();
+            ctx.translate(w/2, h/2 + 10);
+            ctx.scale(scale, scale);
+            ctx.beginPath();
+            ctx.arc(0, 10, 30, 0, Math.PI*2);
+            ctx.moveTo(22, -25);
+            ctx.arc(0, -25, 22, 0, Math.PI*2);
+            ctx.moveTo(-15, -40); ctx.lineTo(-25, -60); ctx.lineTo(-5, -45);
+            ctx.moveTo(15, -40); ctx.lineTo(25, -60); ctx.lineTo(5, -45);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawBalloon(ctx, w, h, scale) {
+            ctx.save();
+            ctx.translate(w/2, h/2);
+            ctx.scale(scale, scale);
+            ctx.beginPath();
+            ctx.arc(0, -15, 35, 0, Math.PI*2);
+            ctx.moveTo(-10, 20); ctx.lineTo(-10, 40);
+            ctx.lineTo(10, 40); ctx.lineTo(10, 20);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawTeacup(ctx, w, h, scale) {
+            ctx.save();
+            ctx.translate(w/2 - 5, h/2 - 10);
+            ctx.scale(scale, scale);
+            ctx.strokeRect(-30, -10, 60, 45);
+            ctx.beginPath();
+            ctx.arc(30, 12, 15, -Math.PI/2, Math.PI/2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawButterfly(ctx, w, h, scale) {
+            ctx.save();
+            ctx.translate(w/2, h/2);
+            ctx.scale(scale, scale);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 5, 35, 0, 0, Math.PI*2);
+            ctx.moveTo(-5, -15); ctx.arc(-25, -15, 20, 0, Math.PI*2);
+            ctx.moveTo(45, -15); ctx.arc(25, -15, 20, 0, Math.PI*2);
+            ctx.moveTo(-7, 15); ctx.arc(-25, 15, 18, 0, Math.PI*2);
+            ctx.moveTo(43, 15); ctx.arc(25, 15, 18, 0, Math.PI*2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawCake(ctx, w, h, scale) {
+            ctx.save();
+            ctx.translate(w/2, h/2);
+            ctx.scale(scale, scale);
+            ctx.strokeRect(-35, 10, 70, 35);
+            ctx.strokeRect(-25, -15, 50, 25);
+            ctx.beginPath();
+            ctx.moveTo(0, -15); ctx.lineTo(0, -32);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawHouse(ctx, w, h, scale) {
+            ctx.save();
+            ctx.translate(w/2, h/2 + 5);
+            ctx.scale(scale, scale);
+            ctx.strokeRect(-30, -10, 60, 50);
+            ctx.beginPath();
+            ctx.moveTo(-40, -10); ctx.lineTo(0, -45); ctx.lineTo(40, -10);
+            ctx.closePath();
+            ctx.stroke();
+            ctx.restore();
+        }
+    </script>
+</body>
+</html>
